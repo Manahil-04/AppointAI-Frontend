@@ -1,6 +1,6 @@
-# AppointAI
+# AppointAI Dashboard
 
-AppointAI is an AI-powered appointment management platform designed to help businesses manage appointments, calls, AI agents, revenue, and reports from a single dashboard.
+**AppointAI Web Dashboard** is the full-stack management and administrative frontend that provides clinics with real-time operational visibility and complete control over the AI voice agent's schedule, bookings, and configuration.
 
 ## Features
 
@@ -66,4 +66,4 @@ npm run build
 
 ---
 
-**AppointAI — Simplifying appointment management with AI.**
+**AppointAI - Simplifying appointment management with AI.**
