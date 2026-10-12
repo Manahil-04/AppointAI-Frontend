@@ -1,17 +1,13 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { motion } from 'framer-motion'; // Import motion for animations
 import { login } from '../../redux/actions/userAction'; // Assuming login action exists
-import logo from '../../assets/MainLogo.png'; // Assuming MainLogo.png exists
+import logo from '../../assets/AppointAILogo.svg';
 import PasswordInput from '../../elements/passwordInput/PasswordInput'; // Assuming PasswordInput exists and is styled
 import { toast } from 'react-toastify'; // Assuming react-toastify is installed
 import 'react-toastify/dist/ReactToastify.css';
-
-// Define custom colors for the theme (consistent with your dashboard)
-const PHUNMED_COLOR = '#6B46C1'; // A vibrant purple
-const PHUNMED_LIGHT_COLOR = '#805AD5'; // A lighter shade for accents
-const PHUNMED_VERY_LIGHT_COLOR = '#EDE9FE'; // A very light purple for backgrounds
+import { BRAND_PRIMARY, BRAND_LIGHT, BRAND_VERY_LIGHT } from '../../theme/colors';
 
 function LoginPage() {
   const dispatch = useDispatch();
@@ -81,14 +77,13 @@ function LoginPage() {
         transition={{ duration: 0.8, ease: 'easeOut' }}
         className="flex flex-col items-center mb-8"
       >
-        {/* Assuming MainLogo.png is designed to be visible on various backgrounds */}
         <img
           src={logo}
-          alt="PhunMed Logo"
-          className="h-24 w-24 sm:h-32 sm:w-32 md:h-36 md:w-36 mb-4 filter dark:invert" // Added dark:invert for potential dark mode logo visibility
+          alt="AppointAI Logo"
+          className="h-24 w-24 sm:h-32 sm:w-32 md:h-36 md:w-36 mb-4"
         />
-        <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-gray-900 dark:text-white mb-2 tracking-tight" style={{ color: PHUNMED_COLOR }}>
-          PhunMed
+        <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-gray-900 dark:text-white mb-2 tracking-tight" style={{ color: BRAND_PRIMARY }}>
+          AppointAI
         </h1>
         <p className="text-base sm:text-lg md:text-xl font-medium text-gray-700 dark:text-gray-300 text-center">
           Syncing Communications and Operations
@@ -112,7 +107,7 @@ function LoginPage() {
             placeholder="Email Address"
             value={formData.email}
             onChange={handleChange}
-            className="px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 dark:focus:ring-purple-500 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-colors duration-200"
+            className="px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 dark:focus:ring-brand-500 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-colors duration-200"
             required
           />
 
@@ -124,7 +119,7 @@ function LoginPage() {
               value={formData.password}
               onChange={handleChange}
               // Ensure PasswordInput internally uses similar styling for consistency
-              className="px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 dark:focus:ring-purple-500 w-full bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-colors duration-200"
+              className="px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 dark:focus:ring-brand-500 w-full bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-colors duration-200"
               required
             />
           </div>
@@ -141,13 +136,20 @@ function LoginPage() {
             whileHover="hover"
             whileTap="tap"
             className="py-3 rounded-xl font-bold text-lg text-white transition-all duration-200
-                       bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700
-                       focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800
+                       bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700
+                       focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800
                        disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
           >
             {loading ? 'Logging in...' : 'Login'}
           </motion.button>
         </form>
+
+        <p className="text-center text-sm text-gray-600 dark:text-gray-400 mt-6">
+          Don't have an account?{' '}
+          <Link to="/signup" className="font-semibold" style={{ color: BRAND_PRIMARY }}>
+            Sign up
+          </Link>
+        </p>
       </motion.div>
     </div>
   );

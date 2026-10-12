@@ -9,7 +9,7 @@ function Layout({ children }) {
   const [showLabels, setShowLabels] = useState(false);
 
   return (
-    <div className="flex bg-myblue w-screen">
+    <div className="flex bg-gray-100 dark:bg-gray-950 w-screen">
       <NavSidebar
         isExpanded={isExpanded}
         setIsExpanded={setIsExpanded}
@@ -17,7 +17,7 @@ function Layout({ children }) {
         setShowLabels={setShowLabels}
       />
       <div
-        className={`flex-grow h-screen bg-gray-100 transition-all duration-500 rounded-lg shadow-lg overflow-y-auto ${
+        className={`flex-grow h-screen bg-gray-100 dark:bg-gray-950 transition-all duration-500 overflow-y-auto ${
           isExpanded ? 'ml-56' : 'ml-16'
         }`}
       >

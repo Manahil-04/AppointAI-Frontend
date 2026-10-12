@@ -1,213 +1,257 @@
-import React, { useState, useEffect } from 'react';
-import { FiPhoneOutgoing, FiClock, FiTrendingUp } from 'react-icons/fi';
-import { motion } from 'framer-motion';
-import { useDispatch } from 'react-redux';
-import callsMiddleware from '../../redux/middleware/callsMiddleware';
-import CallTimeline from '../../elements/callTimeline/CallTimeline';
-import CallTypeDistributionBar from '../../elements/callTypeDistributionBar/CallTypeDistributionBar';
-import Table from '../../elements/Table/Table';
-import StatCard from '../../elements/StatCard/StatCard';
+import { useMemo } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { ArrowDownLeft, ArrowUpRight, Download, FileAudio, Phone, Search, X } from 'lucide-react';
+import { useAgents, useCalls } from '../../api/store';
+import { CALL_CSV, callId, callsForAgent, contactName, contactPhone, OUTCOMES, outcomeOf, startOfDay, summarize } from '../../lib/calls';
+import { OutcomeBadge } from './OutcomeBadge';
+import { fmtDateTime, fmtDuration, fmtNumber, fmtPct } from '../../lib/metrics';
+import { downloadCsv } from '../../lib/csv';
+import {
+  Badge,
+  Button,
+  DataTable,
+  DefinitionList,
+  Drawer,
+  EmptyState,
+  ErrorState,
+  Input,
+  PageHeader,
+  Panel,
+  Select,
+} from '../../ui';
 
-// Color constants
-const PHUNMED_COLOR = '#6B46C1';
-const OUTBOUND_COLOR = '#A78BFA';
-const INBOUND_COLOR = '#6B46C1';
-const AI_AGENT_COLOR = '#667EEA';
-const HUMAN_AGENT_COLOR = '#48BB78';
+const RANGES = [
+  { value: '7', label: 'Last 7 days' },
+  { value: '30', label: 'Last 30 days' },
+  { value: '90', label: 'Last 90 days' },
+  { value: 'all', label: 'All time' },
+];
 
-const CallsPage = () => {
-  const dispatch = useDispatch();
+function DirectionIcon({ type }) {
+  const inbound = type === 'Inbound';
+  const Icon = inbound ? ArrowDownLeft : ArrowUpRight;
+  return (
+    <span title={type} className={`inline-flex h-6 w-6 items-center justify-center rounded border border-line ${inbound ? 'text-info' : 'text-ink-3'}`}>
+      <Icon className="h-3.5 w-3.5" />
+    </span>
+  );
+}
 
-  const [hoveredCard, setHoveredCard] = useState(null);
-  const [allCalls, setAllCalls] = useState([]);
-  const [callsKPIs, setCallsKPIs] = useState([]);
-  const [timelineLogs, setTimelineLogs] = useState([]);
-  const [callTypeData, setCallTypeData] = useState([]);
-  const [inboundCalls, setInboundCalls] = useState([]);
-  const [outboundCalls, setOutboundCalls] = useState([]);
+export default function Calls() {
+  const { callId: openId } = useParams();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const { data: calls, loading, error, reload } = useCalls();
+  const { data: agents } = useAgents();
 
-  const sectionVariants = {
-    initial: { opacity: 0, y: 20 },
-    animate: { opacity: 1, y: 0, transition: { duration: 0.6, ease: 'easeOut' } },
+  const f = {
+    q: params.get('q') || '',
+    type: params.get('type') || 'all',
+    agent: params.get('agent') || 'all',
+    outcome: params.get('outcome') || 'all',
+    range: params.get('range') || '30',
   };
-
-  const rowVariants = {
-    initial: { opacity: 0, x: -15 },
-    animate: { opacity: 1, x: 0, transition: { duration: 0.3, ease: 'easeOut' } },
+  const setF = (key, value) => {
+    const next = new URLSearchParams(params);
+    if (!value || value === 'all' || (key === 'range' && value === '30')) next.delete(key);
+    else next.set(key, value);
+    setParams(next, { replace: true });
   };
+  const anyFilter = f.q || f.type !== 'all' || f.agent !== 'all' || f.outcome !== 'all' || f.range !== '30';
 
-  const cardVariants = {
-    initial: { y: 15, opacity: 0 },
-    animate: { y: 0, opacity: 1, transition: { duration: 0.4, ease: 'easeOut' } },
-    hover: { scale: 1.02, boxShadow: '0 8px 20px rgba(0,0,0,0.08)', transition: { duration: 0.2 } },
-  };
+  const agentOptions = useMemo(() => [...new Set((calls || []).map((c) => c.agent).filter(Boolean))].sort(), [calls]);
 
-  useEffect(() => {
-    const fetchCallData = async () => {
-      try {
-        const response = await dispatch(callsMiddleware.getAllCalls());
-        const calls = response.data;
-        setAllCalls(calls);
+  const filtered = useMemo(() => {
+    if (!calls) return [];
+    const from = f.range === 'all' ? null : new Date(startOfDay().getTime() - (Number(f.range) - 1) * 86400000);
+    const q = f.q.toLowerCase();
+    return calls.filter(
+      (c) =>
+        (!from || new Date(c.createdAt) >= from) &&
+        (f.type === 'all' || c.type === f.type) &&
+        (f.agent === 'all' || c.agent === f.agent) &&
+        (f.outcome === 'all' || outcomeOf(c) === f.outcome) &&
+        (!q || `${contactName(c)} ${contactPhone(c)} ${c.purpose || ''} ${c.summary || ''}`.toLowerCase().includes(q))
+    );
+  }, [calls, f.range, f.type, f.agent, f.outcome, f.q]);
 
-        // --- Compute KPIs ---
-        const today = new Date().toISOString().slice(0, 10);
-        const callsToday = calls.filter(c => c.createdAt.slice(0, 10) === today);
-        const totalCallsToday = callsToday.length;
+  const s = summarize(filtered);
+  const open = openId && calls ? calls.find((c) => callId(c) === openId) : null;
+  const openAgent = open && agents ? agents.find((a) => callsForAgent([open], a).length) : null;
+  const closeDrawer = () => navigate({ pathname: '/calls', search: params.toString() }, { replace: true });
 
-        const avgDuration = callsToday.length
-          ? `${Math.floor(callsToday.reduce((acc, c) => acc + c.duration, 0) / callsToday.length)}s`
-          : '0s';
-
-        const successRate = callsToday.length
-          ? `${Math.round((callsToday.filter(c => c.success === 'true').length / callsToday.length) * 100)}%`
-          : '0%';
-
-        setCallsKPIs([
-          { label: 'Total Calls Today', value: totalCallsToday, icon: <FiPhoneOutgoing />, color: 'blue', diff: 0 },
-          { label: 'Avg Call Time', value: avgDuration, icon: <FiClock />, color: 'purple', diff: 0 },
-          { label: 'Success Rate', value: successRate, icon: <FiTrendingUp />, color: 'green', diff: 0 },
-        ]);
-
-        // --- Timeline Logs ---
-        const recentLogs = calls
-          .slice(-8)
-          .reverse()
-          .map(call => ({
-            time: new Date(call.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            type: call.type,
-            patient: call.patient.name,
-            summary: call.summary || 'No summary available',
-          }));
-        setTimelineLogs(recentLogs);
-
-        // --- Call Type Distribution ---
-        const inbound = calls.filter(c => c.type === 'Inbound').length;
-        const outbound = calls.filter(c => c.type === 'Outbound').length;
-        const aiAgent = calls.filter(c => c.agent.includes('Confirm-Agent')).length;
-        const humanAgent = calls.filter(c => !c.agent.includes('Confirm-Agent')).length;
-
-        setCallTypeData([
-          { label: 'Inbound', value: inbound, color: INBOUND_COLOR },
-          { label: 'Outbound', value: outbound, color: OUTBOUND_COLOR },
-          { label: 'AI Agent', value: aiAgent, color: AI_AGENT_COLOR },
-          { label: 'Human Agent', value: humanAgent, color: HUMAN_AGENT_COLOR },
-        ]);
-
-        // --- Inbound Calls Table ---
-        const inboundRows = calls
-          .filter(c => c.type === 'Inbound')
-          .map(c => ({
-            Patient: c.patient.name,
-            Phone: c.patient.phone,
-            Date: c.createdAt.slice(0, 10),
-            Time: new Date(c.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            Agent: c.agent,
-            Summary: c.summary || 'No summary provided',
-          }));
-        setInboundCalls(inboundRows);
-
-        // --- Outbound Calls Table ---
-        const outboundRows = calls
-          .filter(c => c.type === 'Outbound')
-          .map(c => ({
-            Patient: c.patient.name,
-            Phone: c.patient.phone,
-            Date: c.createdAt.slice(0, 10),
-            Time: new Date(c.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            Agent: c.agent,
-            // Purpose: c.purpose || 'No summary provided',
-            Summary: c.summary || 'No summary provided',
-          }));
-        setOutboundCalls(outboundRows);
-
-      } catch (err) {
-        console.error("Error fetching calls data: ", err);
-      }
-    };
-
-    fetchCallData();
-  }, [dispatch]);
+  const columns = [
+    {
+      key: 'contact',
+      header: 'Contact',
+      sortValue: (c) => contactName(c).toLowerCase(),
+      render: (c) => (
+        <div className="flex min-w-[180px] items-center gap-3">
+          <DirectionIcon type={c.type} />
+          <div className="min-w-0">
+            <div className="truncate font-medium">{contactName(c)}</div>
+            <div className="num truncate text-xs text-ink-3">{contactPhone(c) || '—'}</div>
+          </div>
+        </div>
+      ),
+    },
+    { key: 'agent', header: 'Agent', hideBelow: 'lg', sortValue: (c) => c.agent, render: (c) => <span className="whitespace-nowrap text-ink-2">{c.agent || '—'}</span> },
+    { key: 'purpose', header: 'Purpose', hideBelow: 'xl', render: (c) => <span className="line-clamp-1 max-w-[240px] text-ink-2">{c.purpose || '—'}</span> },
+    { key: 'when', header: 'When', sortValue: (c) => c.createdAt, render: (c) => <span className="whitespace-nowrap text-ink-2">{fmtDateTime(c.createdAt)}</span> },
+    { key: 'duration', header: 'Duration', align: 'right', hideBelow: 'sm', sortValue: (c) => c.duration, render: (c) => <span className="num">{fmtDuration(c.duration)}</span> },
+    { key: 'outcome', header: 'Outcome', align: 'right', sortValue: (c) => outcomeOf(c), render: (c) => <OutcomeBadge call={c} /> },
+  ];
 
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 font-inter p-4 lg:p-8 overflow-y-auto">
-      <motion.h1
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: 'easeOut' }}
-        // className="text-4xl md:text-5xl font-extrabold text-center text-gray-900 dark:text-white mb-10 tracking-tight"
-        className="text-2xl md:text-2xl font-bold text-center text-gray-900 dark:text-white mb-4 tracking-tight" // Consistent title styling
+    <>
+      <PageHeader
+        title="Calls"
+        description="Every conversation your agents have had, with outcomes and summaries."
+        actions={
+          <Button icon={Download} disabled={!filtered.length} onClick={() => downloadCsv(`calls-${new Date().toISOString().slice(0, 10)}.csv`, CALL_CSV, filtered)}>
+            Export CSV
+          </Button>
+        }
+      />
 
-      >
-        Call <span style={{ color: PHUNMED_COLOR }}>Analytics</span>
-      </motion.h1>
-
-      <div className="w-full mx-auto max-w-screen-xl">
-        {/* KPI Cards */}
-        <motion.div
-          variants={sectionVariants}
-          initial="initial"
-          animate="animate"
-          className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10"
-        >
-          {callsKPIs.map((item, index) => (
-            <StatCard
-              key={index}
-              item={item}
-              index={index}
-              hoveredCard={hoveredCard}
-              setHoveredCard={setHoveredCard}
-              variants={cardVariants}
-            />
+      {/* Filter bar */}
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <div className="relative w-full sm:w-64">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-3" />
+          <Input value={f.q} onChange={(e) => setF('q', e.target.value)} placeholder="Search name, phone, summary" className="pl-8" aria-label="Search calls" />
+        </div>
+        <Select aria-label="Date range" value={f.range} onChange={(e) => setF('range', e.target.value)} className="w-[140px]">
+          {RANGES.map((r) => (
+            <option key={r.value} value={r.value}>
+              {r.label}
+            </option>
           ))}
-        </motion.div>
-
-        {/* Timeline + Call Type Distribution */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10"
-        >
-          <CallTimeline logs={timelineLogs} />
-          <CallTypeDistributionBar data={callTypeData} />
-        </motion.div>
-
-        {/* Inbound Calls Table */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 mb-6"
-        >
-          <h3 className="font-semibold text-xl mb-6 text-gray-900 dark:text-white" style={{ color: PHUNMED_COLOR }}>
-            Inbound Call Logs
-          </h3>
-          <Table
-            headers={['Patient', 'Phone', 'Date', 'Time', 'Agent', 'Summary']}
-            rows={inboundCalls.slice(0,5)}
-            rowVariants={rowVariants}
-          />
-        </motion.div>
-
-        {/* Outbound Calls Table */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 mb-6"
-        >
-          <h3 className="font-semibold text-xl mb-6 text-gray-900 dark:text-white" style={{ color: PHUNMED_COLOR }}>
-            Outbound Calls by AI Agents
-          </h3>
-          <Table
-            headers={['Patient', 'Phone', 'Date', 'Time', 'Agent', 'Summary']}
-            rows={outboundCalls.slice(0,5)}
-            rowVariants={rowVariants}
-          />
-        </motion.div>
+        </Select>
+        <Select aria-label="Direction" value={f.type} onChange={(e) => setF('type', e.target.value)} className="w-[130px]">
+          <option value="all">Any direction</option>
+          <option value="Inbound">Inbound</option>
+          <option value="Outbound">Outbound</option>
+        </Select>
+        <Select aria-label="Agent" value={f.agent} onChange={(e) => setF('agent', e.target.value)} className="w-[160px]">
+          <option value="all">All agents</option>
+          {agentOptions.map((a) => (
+            <option key={a} value={a}>
+              {a}
+            </option>
+          ))}
+        </Select>
+        <Select aria-label="Outcome" value={f.outcome} onChange={(e) => setF('outcome', e.target.value)} className="w-[160px]">
+          <option value="all">Any outcome</option>
+          {Object.values(OUTCOMES).map((o) => (
+            <option key={o.key} value={o.key}>
+              {o.label}
+            </option>
+          ))}
+        </Select>
+        {anyFilter && (
+          <Button variant="ghost" icon={X} onClick={() => setParams({}, { replace: true })}>
+            Clear
+          </Button>
+        )}
       </div>
-    </div>
-  );
-};
 
-export default CallsPage;
+      {/* Inline summary of the filtered set */}
+      {!loading && !error && calls?.length > 0 && (
+        <div className="mb-3 flex flex-wrap gap-x-6 gap-y-1 px-1 text-xs text-ink-3">
+          <span>
+            <span className="num text-ink">{fmtNumber(s.total)}</span> calls
+          </span>
+          <span>
+            <span className="num text-ink">{fmtPct(s.handledRate)}</span> handled
+          </span>
+          <span>
+            <span className="num text-ink">{fmtDuration(s.avgDuration)}</span> avg duration
+          </span>
+          <span>
+            <span className="num text-ink">{fmtNumber(s.inbound)}</span> in · <span className="num text-ink">{fmtNumber(s.outbound)}</span> out
+          </span>
+        </div>
+      )}
+
+      <Panel flush>
+        {error ? (
+          <ErrorState error={error} onRetry={reload} title="Couldn't load calls" />
+        ) : !loading && calls?.length === 0 ? (
+          <EmptyState
+            icon={Phone}
+            title="No calls recorded yet"
+            description="Once an agent is live and the voice runtime reports calls, they'll show up here with outcomes and summaries."
+            action={<Button to="/agents">Go to agents</Button>}
+          />
+        ) : (
+          <DataTable
+            columns={columns}
+            rows={filtered}
+            rowKey={callId}
+            loading={loading}
+            pageSize={25}
+            skeletonRows={10}
+            activeKey={openId}
+            initialSort={{ key: 'when', dir: 'desc' }}
+            onRowClick={(c) => navigate({ pathname: `/calls/${callId(c)}`, search: params.toString() })}
+            empty={
+              <EmptyState
+                compact
+                icon={Search}
+                title="No calls match these filters"
+                action={
+                  <Button variant="ghost" onClick={() => setParams({}, { replace: true })}>
+                    Clear filters
+                  </Button>
+                }
+              />
+            }
+          />
+        )}
+      </Panel>
+
+      <Drawer
+        open={!!openId && !loading}
+        onClose={closeDrawer}
+        title={open ? contactName(open) : 'Call not found'}
+        subtitle={open ? <span className="num">{contactPhone(open)}</span> : null}
+      >
+        {open ? (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center gap-2">
+              <OutcomeBadge call={open} />
+              <Badge tone={open.type === 'Inbound' ? 'info' : 'neutral'}>{open.type}</Badge>
+            </div>
+            <DefinitionList
+              items={[
+                ['When', fmtDateTime(open.createdAt)],
+                ['Duration', <span key="d" className="num">{fmtDuration(open.duration)}</span>],
+                [
+                  'Agent',
+                  openAgent ? (
+                    <Link key="a" to={`/agents/${openAgent._id}`} className="underline decoration-line-strong underline-offset-2 hover:decoration-accent">
+                      {openAgent.name}
+                    </Link>
+                  ) : (
+                    open.agent || '—'
+                  ),
+                ],
+                ['Purpose', open.purpose || '—'],
+              ]}
+            />
+            <div>
+              <div className="eyebrow mb-2">Summary</div>
+              <p className="whitespace-pre-wrap rounded-md border border-line bg-sunken/50 p-3 text-sm leading-relaxed text-ink">{open.summary || 'No summary recorded.'}</p>
+            </div>
+            <div className="flex items-start gap-3 rounded-md border border-dashed border-line-strong p-3 text-sm text-ink-3">
+              <FileAudio className="mt-0.5 h-4 w-4 shrink-0" />
+              <p>Transcripts and recordings aren't captured for calls yet. Only the summary above is stored.</p>
+            </div>
+          </div>
+        ) : (
+          <EmptyState compact title="This call doesn't exist" description="It may have been removed, or the link is wrong." />
+        )}
+      </Drawer>
+    </>
+  );
+}

@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { FaPhone, FaSms, FaRobot, FaSearch } from 'react-icons/fa';
 import { FiPhoneCall, FiRotateCw, FiUserPlus } from 'react-icons/fi';
-
-const PHUNMED_COLOR = '#6B46C1';
+import { BRAND_PRIMARY } from '../../theme/colors';
 
 const agentsData = [
   {
@@ -98,7 +97,7 @@ const Marketplace = () => {
         transition={{ duration: 0.6 }}
         className="text-2xl md:text-2xl font-bold text-center text-gray-900 dark:text-white mb-4 tracking-tight" // Consistent title styling
       >
-        Agent <span style={{ color: PHUNMED_COLOR }}>Marketplace</span>
+        Agent <span style={{ color: BRAND_PRIMARY }}>Marketplace</span>
       </motion.h1>
 
       {/* Search Bar */}
@@ -111,7 +110,7 @@ const Marketplace = () => {
           onChange={(e) => setSearchQuery(e.target.value)}
         />
         <button
-          className="flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition"
+          className="flex items-center gap-2 bg-brand-600 text-white px-4 py-2 rounded-lg hover:bg-brand-700 transition"
         >
           <FaSearch /> Search
         </button>
@@ -129,12 +128,12 @@ const Marketplace = () => {
             }}
             className={`p-6 rounded-2xl shadow-lg cursor-pointer border ${
               selectedAgent?.name === agent.name
-                ? 'border-purple-500 bg-purple-50 dark:bg-gray-800'
+                ? 'border-brand-500 bg-brand-50 dark:bg-gray-800'
                 : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700'
             }`}
           >
             <div className="flex items-center gap-4 mb-4">
-              <div className="bg-purple-500 rounded-full p-3">{agent.icon}</div>
+              <div className="bg-brand-500 rounded-full p-3">{agent.icon}</div>
               <div>
                 <h3 className="text-lg font-semibold text-gray-800 dark:text-white">{agent.name}</h3>
                 <p className="text-sm text-gray-500 dark:text-gray-300">{agent.description}</p>
@@ -153,7 +152,7 @@ const Marketplace = () => {
           className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700"
         >
           <h3 className="text-2xl font-semibold mb-6 text-gray-900 dark:text-white">
-            Customize Agent: <span style={{ color: PHUNMED_COLOR }}>{selectedAgent.name}</span>
+            Customize Agent: <span style={{ color: BRAND_PRIMARY }}>{selectedAgent.name}</span>
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
             {addOns.map((addon) => (
@@ -163,7 +162,7 @@ const Marketplace = () => {
               >
                 <input
                   type="checkbox"
-                  className="accent-purple-600 w-5 h-5"
+                  className="accent-brand-600 w-5 h-5"
                   checked={selectedAddOns.includes(addon.id)}
                   onChange={() => toggleAddon(addon.id)}
                 />
@@ -176,11 +175,11 @@ const Marketplace = () => {
 
           <div className="flex justify-between items-center">
             <div className="text-xl font-bold text-gray-900 dark:text-white">
-              Total Price: <span style={{ color: PHUNMED_COLOR }}>${calculateTotal()}</span>
+              Total Price: <span style={{ color: BRAND_PRIMARY }}>${calculateTotal()}</span>
             </div>
             <button
               onClick={handleSaveConfig}
-              className="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition"
+              className="bg-brand-600 text-white px-6 py-2 rounded-lg hover:bg-brand-700 transition"
             >
               Save Configuration
             </button>

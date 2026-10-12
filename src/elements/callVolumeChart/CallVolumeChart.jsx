@@ -1,7 +1,7 @@
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend, } from "recharts";
+import { BRAND_PRIMARY } from "../../theme/colors";
 
 // Color constants to match Dashboard
-const PHUNMED_COLOR = '#6B46C1';
 const OUTBOUND_COLOR = '#A78BFA';
 
 const CustomTooltip = ({ active, payload, label }) => {
@@ -9,7 +9,7 @@ const CustomTooltip = ({ active, payload, label }) => {
     return (
       <div className="bg-white p-3 rounded-md shadow-md border border-gray-200">
         <p className="font-semibold text-gray-800">{`Day: ${label}`}</p>
-        <p style={{ color: PHUNMED_COLOR }}>{`Inbound: ${payload[0].value}`}</p>
+        <p style={{ color: BRAND_PRIMARY }}>{`Inbound: ${payload[0].value}`}</p>
         <p style={{ color: OUTBOUND_COLOR }}>{`Outbound: ${payload[1].value}`}</p>
       </div>
     );
@@ -75,7 +75,7 @@ const CallVolumeChart = ({ allCalls }) => {
           <Legend wrapperStyle={{ paddingTop: '5px' }} />
           <Bar
             dataKey="inbound"
-            fill={PHUNMED_COLOR}
+            fill={BRAND_PRIMARY}
             radius={[8, 8, 0, 0]}
             animationDuration={600}
           />

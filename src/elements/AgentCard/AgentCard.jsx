@@ -15,20 +15,20 @@ const AgentCard = ({ agent, index, activeIndex, setActiveIndex, cardVariants, co
       onClick={() => setActiveIndex(isActive ? null : index)}
       className={clsx(
         'relative overflow-hidden group cursor-pointer transition-all duration-300 rounded-3xl border',
-        'bg-gradient-to-br from-white via-white to-purple-50 dark:from-gray-900 dark:to-gray-800',
+        'bg-gradient-to-br from-white via-white to-brand-50 dark:from-gray-900 dark:to-gray-800',
         'border-gray-200 dark:border-gray-700 shadow-md hover:shadow-xl'
       )}
     >
       {/* Accent Glow on Hover */}
       <motion.div
-        className="absolute inset-0 rounded-3xl pointer-events-none bg-purple-100 opacity-0"
+        className="absolute inset-0 rounded-3xl pointer-events-none bg-brand-100 opacity-0"
         transition={{ duration: 0.4 }}
       />
 
       {/* Card Header */}
       <div className="flex items-center gap-6 px-6 py-6 md:px-8 md:py-7">
         {/* Icon */}
-        <div className="p-4 rounded-xl bg-purple-100 dark:bg-purple-900 text-purple-600 dark:text-purple-300 text-3xl shadow-inner">
+        <div className="p-4 rounded-xl bg-brand-100 dark:bg-brand-900 text-brand-600 dark:text-brand-300 text-3xl shadow-inner">
           {agent.icon}
         </div>
 
@@ -42,7 +42,7 @@ const AgentCard = ({ agent, index, activeIndex, setActiveIndex, cardVariants, co
               {isActive ? <FiChevronUp /> : <FiChevronDown />}
             </span>
           </div>
-          <span className="inline-block mt-1 text-xs font-medium px-3 py-1 bg-purple-200/70 text-purple-800 rounded-full dark:bg-purple-800 dark:text-purple-100">
+          <span className="inline-block mt-1 text-xs font-medium px-3 py-1 bg-brand-200/70 text-brand-800 rounded-full dark:bg-brand-800 dark:text-brand-100">
             AI Communication Agent
           </span>
         </div>
@@ -64,7 +64,7 @@ const AgentCard = ({ agent, index, activeIndex, setActiveIndex, cardVariants, co
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
               <StatItem icon={<FiActivity />} label="Success Rate" value={agent.performance.successRate} color="text-green-600" />
               <StatItem icon={<FiPhone />} label="Calls Today" value={agent.performance.callsToday} color="text-blue-600" />
-              <StatItem icon={<FiClock />} label="Avg Call Time" value={agent.performance.avgCallTime} color="text-purple-600" />
+              <StatItem icon={<FiClock />} label="Avg Call Time" value={agent.performance.avgCallTime} color="text-brand-600" />
             </div>
 
             {/* Prompt Reveal */}
@@ -93,7 +93,7 @@ const StatItem = ({ icon, label, value, color }) => (
     transition={{ duration: 0.3 }}
     className="flex items-center gap-3 p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl"
   >
-    <div className="text-lg text-purple-500">{icon}</div>
+    <div className="text-lg text-brand-500">{icon}</div>
     <div>
       <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
       <h3 className={clsx("font-bold text-base", color)}>{value}</h3>

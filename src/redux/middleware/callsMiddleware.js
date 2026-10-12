@@ -6,7 +6,7 @@ const callsMiddleware = {
   createCall: (callData) => {
     return async (dispatch) => {
       try {
-        const response = await apiPost('/calls/', callData);
+        const response = await apiPost('/protected/calls/', callData);
 
         if (response.success) {
           dispatch(showSuccessAlert("Call created successfully"));
@@ -26,7 +26,7 @@ const callsMiddleware = {
   getAllCalls: () => {
     return async (dispatch) => {
       try {
-        const response = await apiGet('/calls/');
+        const response = await apiGet('/protected/calls/');
 
         if (response.success) {
           dispatch(showSuccessAlert("Calls fetched successfully"));
@@ -46,7 +46,7 @@ const callsMiddleware = {
   getInboundCalls: () => {
     return async (dispatch) => {
       try {
-        const response = await apiGet('/calls/inbound');
+        const response = await apiGet('/protected/calls/inbound');
 
         if (response.success) {
           dispatch(showSuccessAlert("Inbound calls fetched successfully"));
@@ -66,7 +66,7 @@ const callsMiddleware = {
   getOutboundCalls: () => {
     return async (dispatch) => {
       try {
-        const response = await apiGet('/calls/outbound');
+        const response = await apiGet('/protected/calls/outbound');
 
         if (response.success) {
           dispatch(showSuccessAlert("Outbound calls fetched successfully"));
@@ -86,7 +86,7 @@ const callsMiddleware = {
   getTotalCallsCount: () => {
     return async (dispatch) => {
       try {
-        const response = await apiGet('/calls/count');
+        const response = await apiGet('/protected/calls/count');
 
         if (response.success) {
           dispatch(showSuccessAlert("Total calls count fetched successfully"));
@@ -106,7 +106,7 @@ const callsMiddleware = {
   getAverageCallDuration: () => {
     return async (dispatch) => {
       try {
-        const response = await apiGet('/calls/avg-duration');
+        const response = await apiGet('/protected/calls/avg-duration');
 
         if (response.success) {
           dispatch(showSuccessAlert("Average call duration fetched successfully"));
@@ -126,7 +126,7 @@ const callsMiddleware = {
   getCallsByAgent: (agent) => {
     return async (dispatch) => {
       try {
-        const response = await apiGet(`/calls/agent/${agent}`);
+        const response = await apiGet(`/protected/calls/agent/${agent}`);
 
         if (response.success) {
           dispatch(showSuccessAlert("Calls by agent fetched successfully"));
@@ -146,7 +146,7 @@ const callsMiddleware = {
   getAverageDurationByAgent: (agent) => {
     return async (dispatch) => {
       try {
-        const response = await apiGet(`/calls/avg-duration/${agent}`);
+        const response = await apiGet(`/protected/calls/avg-duration/${agent}`);
 
         if (response.success) {
           dispatch(showSuccessAlert("Average call duration by agent fetched successfully"));

@@ -2,11 +2,7 @@ import React, { useState } from 'react';
 import { FiBarChart2, FiUsers, FiPhoneCall } from 'react-icons/fi';
 import { motion } from 'framer-motion';
 import ReportCard from '../../elements/ReportCard/ReportCard'; // Assuming this is the updated ReportCard
-
-// Define custom colors for the theme (consistent with your dashboard)
-const PHUNMED_COLOR = '#6B46C1'; // A vibrant purple
-const PHUNMED_LIGHT_COLOR = '#805AD5'; // A lighter shade for accents
-// PHUNMED_VERY_LIGHT_COLOR is defined in ReportCard, not needed here explicitly
+import { BRAND_PRIMARY, BRAND_LIGHT } from '../../theme/colors';
 
 const demoReports = [
   {
@@ -67,7 +63,7 @@ const ReportsPage = () => {
                 className="text-2xl md:text-2xl font-bold text-center text-gray-900 dark:text-white mb-4 tracking-tight" // Consistent title styling
 
       >
-        Reports & <span style={{ color: PHUNMED_COLOR }}>Analytics</span>
+        Reports & <span style={{ color: BRAND_PRIMARY }}>Analytics</span>
       </motion.h1>
 
       <div className="w-full mx-auto max-w-screen-xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"> {/* Adjusted grid for more columns on larger screens */}

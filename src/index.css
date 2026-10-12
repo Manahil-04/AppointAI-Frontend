@@ -1,120 +1,114 @@
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+@import './styles/tokens.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-canvas text-ink font-sans text-base;
+    font-feature-settings: 'ss01', 'cv11';
+    min-width: 320px;
+  }
+  ::selection {
+    background: rgb(var(--accent) / 0.22);
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  /* Thin, theme-aware scrollbars. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--line-strong)) transparent;
+  }
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: rgb(var(--ink));
+    -webkit-box-shadow: 0 0 0 1000px rgb(var(--surface)) inset;
+    transition: background-color 9999s ease-in-out 0s;
+  }
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+@layer components {
+  .num {
+    @apply font-mono;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum', 'zero';
+  }
+  .eyebrow {
+    @apply text-2xs font-medium uppercase text-ink-3;
+    letter-spacing: 0.08em;
+  }
+  .hairline {
+    @apply border-line;
+  }
+  .skeleton {
+    @apply relative overflow-hidden rounded bg-sunken;
+  }
+  .skeleton::after {
+    content: '';
+    @apply absolute inset-0 animate-shimmer;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgb(var(--surface) / 0.6), transparent);
+  }
+  /* Dotted grid used sparingly behind empty states and the auth panel. */
+  .grid-dots {
+    background-image: radial-gradient(rgb(var(--line-strong)) 1px, transparent 1px);
+    background-size: 14px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* react-toastify, restyled onto tokens. */
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --toastify-color-light: rgb(var(--raised));
+  --toastify-color-dark: rgb(var(--raised));
+  --toastify-text-color-light: rgb(var(--ink));
+  --toastify-text-color-dark: rgb(var(--ink));
+  --toastify-color-success: rgb(var(--ok));
+  --toastify-color-error: rgb(var(--bad));
+  --toastify-color-warning: rgb(var(--warn));
+  --toastify-color-info: rgb(var(--info));
+  --toastify-font-family: 'Geist Variable', system-ui, sans-serif;
+  --toastify-toast-min-height: 48px;
+}
+.Toastify__toast {
+  border: 1px solid rgb(var(--line));
+  border-radius: 10px;
+  box-shadow: 0 12px 32px -8px rgb(var(--shadow) / 0.28);
+  font-size: 13px;
 }
 
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
+/* Recharts: keep axes and tooltips on-token. */
+.recharts-cartesian-axis-tick-value {
+  fill: rgb(var(--ink-3));
+  font-size: 11px;
+  font-family: 'Geist Mono Variable', ui-monospace, monospace;
 }
-a:hover {
-  color: #535bf2;
-}
-
-body {
-  margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
-}
-
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
-}
-
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
-}
-
-/* Remove autocomplete styling in Chrome */
-input:-webkit-autofill,
-input:-webkit-autofill:focus {
-  box-shadow: 0 0 0px 1000px white inset !important;
-  -webkit-box-shadow: 0 0 0px 1000px white inset !important;
-  -webkit-text-fill-color: #000 !important;
-}
-
-.remove-arrow::-webkit-inner-spin-button,
-.remove-arrow::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-.remove-arrow {
-  -moz-appearance: 'textfield';
-}
-
-
-/* Hide scrollbar by default */
-::-webkit-scrollbar {
-  width: 6px;
-  /* Slim scrollbar width */
-  height: 6px;
-}
-
-/* Transparent scrollbar thumb */
-::-webkit-scrollbar-thumb {
-  background: rgba(197, 197, 197, 0);
-  /* Invisible by default */
-  border-radius: 6px;
-  /* Rounded scrollbar edges */
-
-}
-
-/* Show scrollbar thumb on hover */
-:hover::-webkit-scrollbar-thumb {
-  background: rgba(197, 197, 197, 1);
-  /* Fully visible on hover */
-}
-
-
-/* Handle on hover */
-::-webkit-scrollbar-thumb:hover {
-  background: #9b9a9a;
-  /* Darker color on hover */
+.recharts-cartesian-grid line {
+  stroke: rgb(var(--line));
 }
