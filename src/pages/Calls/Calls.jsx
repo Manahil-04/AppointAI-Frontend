@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowDownLeft, ArrowUpRight, Download, FileAudio, Phone, Search, X } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Download, Phone, Search, X } from 'lucide-react';
 import { useAgents, useCalls } from '../../api/store';
 import { CALL_CSV, callId, callsForAgent, contactName, contactPhone, OUTCOMES, outcomeOf, startOfDay, summarize } from '../../lib/calls';
 import { OutcomeBadge } from './OutcomeBadge';
+import { CallLatency, CallTranscript } from './CallDetail';
 import { fmtDateTime, fmtDuration, fmtNumber, fmtPct } from '../../lib/metrics';
 import { downloadCsv } from '../../lib/csv';
 import {
@@ -243,10 +244,8 @@ export default function Calls() {
               <div className="eyebrow mb-2">Summary</div>
               <p className="whitespace-pre-wrap rounded-md border border-line bg-sunken/50 p-3 text-sm leading-relaxed text-ink">{open.summary || 'No summary recorded.'}</p>
             </div>
-            <div className="flex items-start gap-3 rounded-md border border-dashed border-line-strong p-3 text-sm text-ink-3">
-              <FileAudio className="mt-0.5 h-4 w-4 shrink-0" />
-              <p>Transcripts and recordings aren't captured for calls yet. Only the summary above is stored.</p>
-            </div>
+            <CallLatency latency={open.latency} />
+            <CallTranscript transcript={open.transcript} />
           </div>
         ) : (
           <EmptyState compact title="This call doesn't exist" description="It may have been removed, or the link is wrong." />
