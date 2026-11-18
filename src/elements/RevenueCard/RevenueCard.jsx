@@ -2,11 +2,7 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import clsx from 'clsx';
 import { FiArrowUpRight, FiArrowDownRight } from 'react-icons/fi';
-
-// Define custom colors for the theme (consistent with your dashboard)
-const PHUNMED_COLOR = '#6B46C1'; // A vibrant purple
-const PHUNMED_LIGHT_COLOR = '#805AD5'; // A lighter shade for accents
-const PHUNMED_VERY_LIGHT_COLOR = '#EDE9FE'; // A very light purple for backgrounds
+import { BRAND_PRIMARY, BRAND_LIGHT, BRAND_VERY_LIGHT } from '../../theme/colors';
 
 const RevenueMetricCard = ({ metric, index, hoveredMetric, setHoveredMetric, cardVariants }) => {
   const isActive = hoveredMetric === index;
@@ -47,24 +43,24 @@ const RevenueMetricCard = ({ metric, index, hoveredMetric, setHoveredMetric, car
         'relative bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-lg p-7 flex flex-col gap-4 overflow-hidden', // Increased padding, softer border, rounded-3xl
         'transition-all duration-300 cursor-pointer group',
         {
-          'ring-2 ring-offset-2 ring-purple-300 dark:ring-offset-gray-900': isActive // Lighter ring color
+          'ring-2 ring-offset-2 ring-brand-300 dark:ring-offset-gray-900': isActive // Lighter ring color
         }
       )}
     >
-      {/* Animated background effect - uses PHUNMED_VERY_LIGHT_COLOR, very subtle radial gradient */}
+      {/* Animated background effect - uses BRAND_VERY_LIGHT, very subtle radial gradient */}
       <motion.div
         className="absolute inset-0 rounded-3xl"
-        style={{ background: `radial-gradient(circle at top left, ${PHUNMED_VERY_LIGHT_COLOR}33 0%, rgba(255,255,255,0) 70%)` }} // More subtle, radial gradient
+        style={{ background: `radial-gradient(circle at top left, ${BRAND_VERY_LIGHT}33 0%, rgba(255,255,255,0) 70%)` }} // More subtle, radial gradient
         animate={{ opacity: isActive ? 0.8 : 0 }} // Slightly more visible when active
         transition={{ duration: 0.3 }}
       />
 
       <div className="flex items-center gap-4 z-10 relative">
         {/* Metric icon - Themed background and color, softer shadow */}
-        <div className="p-3.5 rounded-full shadow-sm" style={{ backgroundColor: `${PHUNMED_COLOR}0D` }}> {/* Even lighter background tint, softer shadow */}
+        <div className="p-3.5 rounded-full shadow-sm" style={{ backgroundColor: `${BRAND_PRIMARY}0D` }}> {/* Even lighter background tint, softer shadow */}
           {React.cloneElement(metric.icon, {
             className: clsx(metric.icon.props.className, 'text-2xl'), // Slightly smaller icon for sleekness
-            style: { color: PHUNMED_COLOR }
+            style: { color: BRAND_PRIMARY }
           })}
         </div>
         <h2 className="text-lg font-medium text-gray-700 dark:text-gray-200 flex-1">{metric.label}</h2> {/* Less thick font, softer color */}

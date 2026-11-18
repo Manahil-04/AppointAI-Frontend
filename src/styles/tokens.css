@@ -1,0 +1,59 @@
+/*
+ * Design tokens — "Signal".
+ * Values are bare "R G B" triplets consumed by tailwind.config.js via
+ * rgb(var(--x) / <alpha>). Change the product's look here, nowhere else.
+ */
+:root {
+  color-scheme: light;
+
+  --canvas: 245 244 240;
+  --surface: 255 255 255;
+  --raised: 255 255 255;
+  --sunken: 238 237 232;
+  --line: 228 226 220;
+  --line-strong: 206 203 195;
+
+  --ink: 24 23 20;
+  --ink-2: 84 82 76;
+  --ink-3: 117 114 107;
+
+  /* Signal orange: primary actions + live state only. */
+  --accent: 201 68 26;
+  --accent-deep: 150 45 12;
+  --accent-ink: 178 56 16;
+  --on-accent: 255 255 255;
+
+  --ok: 28 128 80;
+  --warn: 168 106 8;
+  --bad: 192 38 52;
+  --info: 44 96 192;
+
+  --shadow: 20 18 12;
+}
+
+:root.dark {
+  color-scheme: dark;
+
+  --canvas: 14 14 13;
+  --surface: 21 21 19;
+  --raised: 29 29 26;
+  --sunken: 10 10 9;
+  --line: 40 39 36;
+  --line-strong: 60 58 54;
+
+  --ink: 238 236 230;
+  --ink-2: 170 167 159;
+  --ink-3: 124 121 114;
+
+  --accent: 255 107 61;
+  --accent-deep: 176 60 22;
+  --accent-ink: 255 132 94;
+  --on-accent: 22 10 4;
+
+  --ok: 80 200 136;
+  --warn: 232 172 64;
+  --bad: 242 96 106;
+  --info: 116 160 244;
+
+  --shadow: 0 0 0;
+}

@@ -8,9 +8,7 @@ import StatCard from '../../elements/StatCard/StatCard';
 import CallVolumeChart from '../../elements/callVolumeChart/CallVolumeChart';
 import CallSuccessPieChart from '../../elements/callSuccessPieChart/CallSuccessPieChart'; 
 import callsMiddleware from '../../redux/middleware/callsMiddleware'
-
-const PHUNMED_COLOR = '#6B46C1';
-const PHUNMED_LIGHT_COLOR = '#805AD5';
+import { BRAND_PRIMARY, BRAND_LIGHT } from '../../theme/colors';
 
 const Dashboard = () => {
   
@@ -35,7 +33,7 @@ const Dashboard = () => {
         setCallsData([
           { label: 'Inbound Calls', value: inboundResponse.data.length, change: 4.5, diff: 5, icon: <FiPhoneIncoming />, color: 'blue' },
           { label: 'Outbound Calls', value: outboundResponse.data.length, change: -2.1, diff: -3, icon: <FiPhoneOutgoing />, color: 'green' },
-          { label: 'SMS Sent', value: 42, change: 3.2, diff: 4, icon: <FiMessageSquare />, color: 'purple' },
+          { label: 'SMS Sent', value: 42, change: 3.2, diff: 4, icon: <FiMessageSquare />, color: 'brand' },
           { label: 'Appointments Scheduled', value: 12, change: 1.5, diff: 2, icon: <MdEventAvailable />, color: 'amber' },
         ]);
 
@@ -105,7 +103,7 @@ const Dashboard = () => {
 
         // className="text-4xl md:text-5xl font-extrabold text-center text-gray-900 dark:text-white mb-10 tracking-tight"
       >
-        Analytics <span style={{ color: PHUNMED_COLOR }}>Dashboard</span>
+        Analytics <span style={{ color: BRAND_PRIMARY }}>Dashboard</span>
       </motion.h1>
 
       <div className="w-full mx-auto max-w-screen-xl">
@@ -137,7 +135,7 @@ const Dashboard = () => {
           className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-10"
         >
           <div className="p-6 rounded-2xl bg-white shadow-lg dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex flex-col">
-            <h3 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white" style={{ color: PHUNMED_COLOR }}>
+            <h3 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white" style={{ color: BRAND_PRIMARY }}>
               Call Volume Trends
             </h3>
             <div className="flex-grow">
@@ -145,7 +143,7 @@ const Dashboard = () => {
             </div>
           </div>
           <div className="p-6 rounded-2xl bg-white shadow-lg dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex flex-col">
-            <h3 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white" style={{ color: PHUNMED_COLOR }}>
+            <h3 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white" style={{ color: BRAND_PRIMARY }}>
               Call Success Rate
             </h3>
             <div className="flex-grow">
@@ -162,7 +160,7 @@ const Dashboard = () => {
           transition={{ ...sectionVariants.animate.transition, delay: 0.2 }}
           className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700"
         >
-          <h3 className="font-semibold text-xl mb-6 text-gray-900 dark:text-white" style={{ color: PHUNMED_COLOR }}>
+          <h3 className="font-semibold text-xl mb-6 text-gray-900 dark:text-white" style={{ color: BRAND_PRIMARY }}>
             Recent Call Logs
           </h3>
           <Table

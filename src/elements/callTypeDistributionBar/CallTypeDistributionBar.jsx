@@ -1,6 +1,7 @@
 import React from "react";
 import { FiPhoneCall } from "react-icons/fi";
 import { motion } from "framer-motion";
+import { BRAND_PRIMARY, BRAND_VERY_LIGHT } from "../../theme/colors";
 
 // Soft but visible color palette
 const COLORS = [
@@ -9,9 +10,6 @@ const COLORS = [
   { label: "AI Agent", color: "#FDE68A" },      // Light Yellow
   { label: "Human Agent", color: "#90CDF4" }    // Light Blue
 ];
-
-const PHUNMED_COLOR = "#6B46C1";
-const PHUNMED_VERY_LIGHT_COLOR = "#EDE9FE";
 
 const CallTypeDistributionBar = ({ data }) => {
   const total = data.reduce((sum, item) => sum + item.value, 0);
@@ -29,17 +27,17 @@ const CallTypeDistributionBar = ({ data }) => {
     <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 h-[400px] flex flex-col justify-between relative overflow-hidden">
       {/* Decorative Bubble */}
       <div
-        className="absolute top-[-40px] right-[-40px] w-32 h-32 bg-gradient-to-bl from-purple-50 to-transparent rounded-full"
-        style={{ backgroundColor: `${PHUNMED_COLOR}1A` }}
+        className="absolute top-[-40px] right-[-40px] w-32 h-32 bg-gradient-to-bl from-brand-50 to-transparent rounded-full"
+        style={{ backgroundColor: `${BRAND_PRIMARY}1A` }}
       />
 
       {/* Header */}
       <div className="relative z-10">
         <div className="flex items-center gap-3 mb-6">
-          <div className="p-2 rounded-xl" style={{ backgroundColor: PHUNMED_VERY_LIGHT_COLOR }}>
-            <FiPhoneCall className="w-5 h-5" style={{ color: PHUNMED_COLOR }} />
+          <div className="p-2 rounded-xl" style={{ backgroundColor: BRAND_VERY_LIGHT }}>
+            <FiPhoneCall className="w-5 h-5" style={{ color: BRAND_PRIMARY }} />
           </div>
-          <h3 className="text-xl font-semibold text-gray-900 dark:text-white" style={{ color: PHUNMED_COLOR }}>
+          <h3 className="text-xl font-semibold text-gray-900 dark:text-white" style={{ color: BRAND_PRIMARY }}>
             Call Distribution
           </h3>
         </div>

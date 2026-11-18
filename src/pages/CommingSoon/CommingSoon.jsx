@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import logo from '../../assets/MainLogo.png';
+import logo from '../../assets/AppointAILogo.svg';
 
 function ComingSoonScreen() {
   const navigate = useNavigate();
@@ -17,12 +17,12 @@ function ComingSoonScreen() {
     <div className="flex flex-col justify-center items-center h-screen bg-gradient-to-br from-white via-gray-50 to-gray-100 text-black overflow-hidden">
       <img
         src={logo}
-        alt="PhunMed Logo"
+        alt="AppointAI Logo"
         className="h-64 w-64 mb-6 animate-pulse"
       />
 
       <h1 className="text-5xl font-extrabold text-gray-800 mb-3 drop-shadow-sm tracking-wide">
-        PhunMed
+        AppointAI
       </h1>
 
       <p className="text-xl text-gray-600 font-light italic mb-6">

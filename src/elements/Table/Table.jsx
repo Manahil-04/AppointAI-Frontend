@@ -6,7 +6,7 @@ const Table = ({ headers, rows, rowVariants }) => {
   return (
     <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm custom-scrollbar">
       <table className="min-w-full table-auto text-sm text-left text-gray-700 dark:text-gray-300">
-        <thead className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white uppercase tracking-wider text-xs font-semibold">
+        <thead className="bg-gradient-to-r from-brand-600 to-indigo-600 text-white uppercase tracking-wider text-xs font-semibold">
           <tr>
             {headers.map((header, idx) => (
               <th key={idx} className="px-5 py-3 whitespace-nowrap">{header}</th>
